@@ -1,0 +1,85 @@
+﻿dataset,method,feature_index_1based,negative_control,PIP,included_at_PIP_gt_0_5
+Boston Housing,RAT-Flow,14,negative_control_1,0.0016,0
+Boston Housing,RAT-Flow,15,negative_control_2,0.0034,0
+Boston Housing,RAT-Flow,16,negative_control_3,0.0024,0
+Boston Housing,RAT-Flow,17,negative_control_4,0.003,0
+Boston Housing,RAT-Flow,18,negative_control_5,0.0006,0
+Boston Housing,RAT-Flow,19,negative_control_6,0.0008,0
+Boston Housing,RAT-Flow,20,negative_control_7,0.001,0
+Boston Housing,RAT-Flow,21,negative_control_8,0.0006,0
+Boston Housing,RAT-Flow,22,negative_control_9,0.0008,0
+Boston Housing,RAT-Flow,23,negative_control_10,0.0022,0
+Boston Housing,RAT-Flow,24,negative_control_11,0.0048,0
+Boston Housing,RAT-Flow,25,negative_control_12,0.0036,0
+Boston Housing,Traditional MFVB-DSS,14,negative_control_1,0.04730774795886707,0
+Boston Housing,Traditional MFVB-DSS,15,negative_control_2,0.04764785978036799,0
+Boston Housing,Traditional MFVB-DSS,16,negative_control_3,0.04065431753957275,0
+Boston Housing,Traditional MFVB-DSS,17,negative_control_4,0.03894730841041584,0
+Boston Housing,Traditional MFVB-DSS,18,negative_control_5,0.04191068598426187,0
+Boston Housing,Traditional MFVB-DSS,19,negative_control_6,0.03753402542505877,0
+Boston Housing,Traditional MFVB-DSS,20,negative_control_7,0.03727145996293319,0
+Boston Housing,Traditional MFVB-DSS,21,negative_control_8,0.03962436044754134,0
+Boston Housing,Traditional MFVB-DSS,22,negative_control_9,0.046223354958094154,0
+Boston Housing,Traditional MFVB-DSS,23,negative_control_10,0.03991080816722971,0
+Boston Housing,Traditional MFVB-DSS,24,negative_control_11,0.038070095353728246,0
+Boston Housing,Traditional MFVB-DSS,25,negative_control_12,0.03724326956138957,0
+GSE32448,RAT-Flow,41,negative_control_1,0.3828,0
+GSE32448,RAT-Flow,42,negative_control_2,0.243,0
+GSE32448,RAT-Flow,43,negative_control_3,0.262,0
+GSE32448,RAT-Flow,44,negative_control_4,0.2848,0
+GSE32448,RAT-Flow,45,negative_control_5,0.3544,0
+GSE32448,RAT-Flow,46,negative_control_6,0.2294,0
+GSE32448,RAT-Flow,47,negative_control_7,0.2984,0
+GSE32448,RAT-Flow,48,negative_control_8,0.3248,0
+GSE32448,RAT-Flow,49,negative_control_9,0.2214,0
+GSE32448,RAT-Flow,50,negative_control_10,0.2402,0
+GSE32448,RAT-Flow,51,negative_control_11,0.258,0
+GSE32448,RAT-Flow,52,negative_control_12,0.272,0
+GSE32448,RAT-Flow,53,negative_control_13,0.3512,0
+GSE32448,RAT-Flow,54,negative_control_14,0.4192,0
+GSE32448,RAT-Flow,55,negative_control_15,0.4466,0
+GSE32448,RAT-Flow,56,negative_control_16,0.3636,0
+GSE32448,RAT-Flow,57,negative_control_17,0.2356,0
+GSE32448,RAT-Flow,58,negative_control_18,0.4662,0
+GSE32448,RAT-Flow,59,negative_control_19,0.3636,0
+GSE32448,RAT-Flow,60,negative_control_20,0.2508,0
+GSE32448,RAT-Flow,61,negative_control_21,0.2896,0
+GSE32448,RAT-Flow,62,negative_control_22,0.3048,0
+GSE32448,RAT-Flow,63,negative_control_23,0.2606,0
+GSE32448,RAT-Flow,64,negative_control_24,0.2172,0
+GSE32448,RAT-Flow,65,negative_control_25,0.345,0
+GSE32448,RAT-Flow,66,negative_control_26,0.3098,0
+GSE32448,RAT-Flow,67,negative_control_27,0.3324,0
+GSE32448,RAT-Flow,68,negative_control_28,0.245,0
+GSE32448,RAT-Flow,69,negative_control_29,0.4526,0
+GSE32448,RAT-Flow,70,negative_control_30,0.246,0
+GSE32448,Traditional MFVB-DSS,41,negative_control_1,0.01630146764715279,0
+GSE32448,Traditional MFVB-DSS,42,negative_control_2,0.02079460757490142,0
+GSE32448,Traditional MFVB-DSS,43,negative_control_3,0.013982601723671497,0
+GSE32448,Traditional MFVB-DSS,44,negative_control_4,0.015099729069098396,0
+GSE32448,Traditional MFVB-DSS,45,negative_control_5,0.023743404567510017,0
+GSE32448,Traditional MFVB-DSS,46,negative_control_6,0.01400303075491484,0
+GSE32448,Traditional MFVB-DSS,47,negative_control_7,0.01395434548583455,0
+GSE32448,Traditional MFVB-DSS,48,negative_control_8,0.019923334036562008,0
+GSE32448,Traditional MFVB-DSS,49,negative_control_9,0.013518031025791827,0
+GSE32448,Traditional MFVB-DSS,50,negative_control_10,0.015211087759496129,0
+GSE32448,Traditional MFVB-DSS,51,negative_control_11,0.01398010740061885,0
+GSE32448,Traditional MFVB-DSS,52,negative_control_12,0.014412116299850541,0
+GSE32448,Traditional MFVB-DSS,53,negative_control_13,0.0184416372694285,0
+GSE32448,Traditional MFVB-DSS,54,negative_control_14,0.0285555095054513,0
+GSE32448,Traditional MFVB-DSS,55,negative_control_15,0.017528950466104923,0
+GSE32448,Traditional MFVB-DSS,56,negative_control_16,0.024256543232377872,0
+GSE32448,Traditional MFVB-DSS,57,negative_control_17,0.01737243580009063,0
+GSE32448,Traditional MFVB-DSS,58,negative_control_18,0.028937121844708938,0
+GSE32448,Traditional MFVB-DSS,59,negative_control_19,0.02732140128285603,0
+GSE32448,Traditional MFVB-DSS,60,negative_control_20,0.01844771247542706,0
+GSE32448,Traditional MFVB-DSS,61,negative_control_21,0.019180039548881034,0
+GSE32448,Traditional MFVB-DSS,62,negative_control_22,0.01684595169841848,0
+GSE32448,Traditional MFVB-DSS,63,negative_control_23,0.01345241289599325,0
+GSE32448,Traditional MFVB-DSS,64,negative_control_24,0.015757303634978074,0
+GSE32448,Traditional MFVB-DSS,65,negative_control_25,0.013970485228895121,0
+GSE32448,Traditional MFVB-DSS,66,negative_control_26,0.016105261329606258,0
+GSE32448,Traditional MFVB-DSS,67,negative_control_27,0.021546079234314536,0
+GSE32448,Traditional MFVB-DSS,68,negative_control_28,0.015054938667865978,0
+GSE32448,Traditional MFVB-DSS,69,negative_control_29,0.019265314459188207,0
+GSE32448,Traditional MFVB-DSS,70,negative_control_30,0.019890702365857636,0

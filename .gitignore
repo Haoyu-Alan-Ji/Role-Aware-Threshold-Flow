@@ -1,0 +1,13 @@
+/work/
+/data/reference/*
+!/data/reference/benchmarks/
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.Rhistory
+.RData
+*.o
+*.so
+*.dll
+.DS_Store

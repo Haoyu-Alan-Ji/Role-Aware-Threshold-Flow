@@ -1,0 +1,2 @@
+setting,seed,n,p,family,sigma2,n_train,n_val,n_test
+rho025,403,160,100,gaussian,1.0,96,32,32

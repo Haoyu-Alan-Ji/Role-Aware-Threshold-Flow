@@ -1,0 +1,2 @@
+setting,seed,n,p,family,sigma2,n_train,n_val,n_test
+logistic_raw_scale,402,160,100,logistic,1.0,96,32,32

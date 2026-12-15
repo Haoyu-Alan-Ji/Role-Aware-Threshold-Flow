@@ -1,0 +1,2 @@
+"method","setting","seed","n","p","n_train","n_chains","initialization","execution","stopping_rule","n_iter_per_chain","warmup_per_chain","postwarmup_per_chain","thinning","proposal_scale_initial","target_acceptance","mean_acceptance","full_log_posterior_evaluations","mh_runtime_s","overhead_runtime_s","total_runtime_s"
+"naive_componentwise_rwm","weak_signal",406,160,100,96,8,"independent_prior_draws","sequential_chains","fixed_iterations",50000,10000,40000,1,0.1,0.44,0.555017189054726,80400008,2389.772,0.0330000000003565,2389.805

@@ -1,0 +1,2 @@
+setting,seed,n,p,family,sigma2,n_train,n_val,n_test
+p_gt_n,402,100,500,gaussian,1.0,60,20,20

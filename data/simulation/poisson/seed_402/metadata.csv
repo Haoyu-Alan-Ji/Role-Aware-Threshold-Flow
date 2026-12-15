@@ -1,0 +1,2 @@
+setting,seed,n,p,family,sigma2,n_train,n_val,n_test
+poisson,402,160,100,poisson,1.0,96,32,32
