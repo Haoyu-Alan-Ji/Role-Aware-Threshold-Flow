@@ -1,0 +1,858 @@
+\documentclass[letterpaper]{article} % DO NOT CHANGE THIS
+%\usepackage[submission]{aaai2027} % DO NOT CHANGE THIS
+\usepackage[hyphens]{url} % DO NOT CHANGE THIS
+\usepackage{graphicx} % DO NOT CHANGE THIS
+\urlstyle{rm} % DO NOT CHANGE THIS
+\def\UrlFont{\rm} % DO NOT CHANGE THIS
+\usepackage{natbib} % DO NOT CHANGE THIS AND DO NOT ADD OPTIONS
+\usepackage{caption} % DO NOT CHANGE THIS AND DO NOT ADD OPTIONS
+\frenchspacing % DO NOT CHANGE THIS
+\usepackage[margin=1in]{geometry}
+
+\usepackage{amsmath}
+\usepackage{amsfonts}
+\usepackage{bm}
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{placeins}
+\usepackage[table]{xcolor}
+\definecolor{methodgreen}{RGB}{255,255,255}
+
+\pdfinfo{
+/TemplateVersion (2027.1)
+}
+
+\newcommand{\mci}[3]{%
+  \mbox{#1\, [#2, #3]}%
+}
+
+\newcommand{\bmci}[3]{%
+  \mbox{\textbf{#1\, [#2, #3]}}%
+}
+
+\title{Supplemental Material for\\
+Role-Aware Threshold Flow: Flow-Based Variational Inference
+for Bayesian Variable Selection}
+
+\author{Haoyu Ji and Steffen Ventz\\
+\normalsize Division of Biostatistics \& Health Data Science\\
+\normalsize University of Minnesota Twin Cities, Minneapolis, MN, 55414}
+\date{}
+
+\renewcommand{\labelitemi}{\(\bullet\)}
+\setlength{\emergencystretch}{1.5em}
+\begin{document}
+
+\maketitle
+
+\appendix
+\setcounter{secnumdepth}{2}
+\setlength{\tabcolsep}{4pt}
+\renewcommand{\arraystretch}{1.13}
+
+% ==============================================================
+% Appendix A
+% ==============================================================
+
+\section{Additional Method Details}
+\label{app:method_details}
+
+\subsection{DSS representation for Examples 1-3}
+\subsubsection{Example 1}
+\label{app:hard_gate_example}
+Recall that Example 1 specified 
+\begin{equation}
+A_\tau(v)=\mathbf 1\{v>\tau\},
+\qquad
+S_\lambda(u)=\lambda u,
+\qquad
+\tau,\;V_j,\;U_j\overset{\mathrm{iid}}{\sim}\mathcal N(0,1),
+\label{eq:hard_gate_example_appendix}
+\end{equation}
+with \(\lambda>0\) fixed, so that
+\(\beta_j=A_\tau(V_j)\,S_\lambda(U_j)=\lambda U_j\,\mathbf 1\{V_j>\tau\}\). 
+
+\paragraph{Prior inclusion probability $W_0$.} Since $U_j$ is absolutely continuous  \(\beta_j\neq 0\) if and only if \(V_j>\tau\)
+almost surely, and by symmetry of the standard normal distribution,
+\begin{equation*}
+W_0=\Pr(\beta_j\neq 0\mid\tau)=\Pr(V_j>\tau\mid\tau)
+=1-\Phi(\tau)=\Phi(-\tau).
+\end{equation*}
+\(W_0\) is a strictly decreasing function of \(\tau\), so conditioning on
+\(\tau\) is the same as conditioning on \(W_0\). Lastly, since \(-\tau\sim\mathcal N(0,1)\), the probability integral transform gives,
+for \(w\in(0,1)\),
+\begin{equation*}
+\Pr(W_0\le w)=\Pr\!\bigl(-\tau\le\Phi^{-1}(w)\bigr)
+=\Phi\!\bigl(\Phi^{-1}(w)\bigr)=w{{}=F_{\mathrm{Unif}(0,1)}(w)}.
+\end{equation*}
+%Hence \(W_0\sim\mathrm{Unif}(0,1)=\mathrm{Beta}(1,1)\).
+
+\paragraph{Slab distribution.}
+On the event \(\{V_j>\tau\}\) we have \(\beta_j=\lambda U_j\). Because
+\(U_j\) is independent of \((V_j,\tau)\), conditioning on this event does not
+change its law, so
+\(\beta_j\mid\{\beta_j\neq0\},\tau\sim\mathcal N(0,\lambda^2)\), i.e.\
+\(\pi_S(\beta_j)=\mathcal N(\beta_j\mid0,\lambda^2)\).
+
+\paragraph{Resulting DSS-prior.}
+For any measurable set \(B\subseteq\mathbb R\), 
+\begin{equation*}
+\begin{aligned}
+\Pr(\beta_j\in B\mid\tau)
+&=\Pr(V_j\le\tau\mid\tau)\,\delta_0(B)
+ +\Pr(V_j>\tau\mid\tau)\,\Pr(\lambda U_j\in B)\\
+&=(1-W_0)\,\delta_0(B)+W_0\int_B\mathcal N(b\mid0,\lambda^2)\,db .
+\end{aligned}
+\end{equation*}
+Since the pairs \((V_j,U_j)\) are i.i.d.,  independent of \(\tau\), the
+coefficients are conditionally independent,
+\begin{equation*}
+\beta_j\mid W_0\overset{\mathrm{iid}}{\sim}
+(1-W_0)\,\delta_0+W_0\,\mathcal N(0,\lambda^2),
+\qquad
+W_0\sim\mathrm{Beta}(1,1),
+\end{equation*}
+which is the DSS prior with prior inclusion probability
+\(W_0=\Phi(-\tau)\sim\mathrm{Beta}(1,1)\) and normal slab
+\(\pi_S(\beta_j)=\mathcal N(\beta_j\mid0,\lambda^2)\). 
+
+\subsubsection{Example 2}
+\label{app:relu_gate_example}
+Recall that Example 2 specified
+\begin{equation}
+A_\tau(v)=\max(v-\tau,0),
+\qquad
+S_\lambda(u)=\lambda\,\mathrm{sign}(u)\,|u|^{k},
+\qquad
+\tau,\;V_j,\;U_j\overset{\mathrm{iid}}{\sim}\mathcal N(0,1),
+\label{eq:relu_gate_example_appendix}
+\end{equation}
+with \(\lambda>0\) fixed and \(k\in\mathbb N\), so that
+\(\beta_j=A_\tau(V_j)\,S_\lambda(U_j)=\lambda\,(V_j-\tau)_+\,\mathrm{sign}(U_j)\,|U_j|^{k}\),
+where \((x)_+=\max(x,0)\).
+
+\paragraph{Prior inclusion probability $W_0$.}
+Since $U_j$ is absolutely continuous,  \(\beta_j\neq 0\) if and only if \(V_j>\tau\)
+almost surely.  Hence, exactly as in Example~1,
+\begin{equation*}
+W_0=\Pr(\beta_j\neq0\mid\tau)=\Pr(V_j>\tau\mid\tau)=1-\Phi(\tau)=\Phi(-\tau),
+\qquad
+W_0\sim\mathrm{Unif}(0,1)=\mathrm{Beta}(1,1).
+\end{equation*}
+Replacing the indicator by the ReLU activation therefore leaves the inclusion probability unchanged and only alters the slab distribution.
+
+\paragraph{Slab distribution.}
+On the event \(\{V_j>\tau\}\) define  \(G_j=V_j-\tau>0\) and \(Y_j=\mathrm{sign}(U_j)|U_j|^{k}\), i.e. \(\beta_j=\lambda\,G_j\,Y_j\).
+Conditional on \(\tau\) and \(\{V_j>\tau\}\), \(G_j\) has a shifted truncated normal density
+\begin{equation*}
+p_G(g\mid\tau)=\frac{\phi(g+\tau)}{\Phi(-\tau)},\qquad g>0,
+\end{equation*}
+Since  \(U_j\) is independent of \((V_j,\tau)\), \(Y_j\) is independent of \(G_j\) with density
+\begin{equation*}
+p_Y(y)=\frac{1}{k}\,|y|^{1/k-1}\,\phi\bigl(|y|^{1/k}\bigr),\qquad y\neq0 .
+\end{equation*}
+For fixed \(g\), the change of variables \(b=\lambda g y\) gives the slab density
+\begin{equation}
+\pi_S(b\mid\tau)=\int_0^\infty \frac{1}{\lambda g}\,
+p_Y\!\Bigl(\frac{b}{\lambda g}\Bigr)\,\frac{\phi(g+\tau)}{\Phi(-\tau)}\,dg ,
+\label{eq:relu_slab_density}
+\end{equation}
+which is symmetric about zero. 
+%In contrast to Example~1, the slab depends on \(\tau\), equivalently on \(W_0=\Phi(-\tau)\):
+%since \(\phi(g+\tau)/\phi(\tau)=e^{-\tau g-g^2/2}\), for large \(\tau\) (small \(W_0\)) the amplitude
+%\(G_j\) is approximately \(\mathrm{Exp}(\tau)\) with mean \(\approx1/\tau\), so sparser models are paired with more concentrated slabs.
+
+\paragraph{Resulting DSS-prior.}
+For any measurable set \(B\subseteq\mathbb R\),
+\begin{equation*}
+\Pr(\beta_j\in B\mid\tau)
+=(1-W_0)\,\delta_0(B)+W_0\int_B\pi_S(b\mid\tau)\,db,
+\end{equation*}
+and since the pairs \((V_j,U_j)\) are i.i.d.\ and independent of \(\tau\),
+\begin{equation*}
+\beta_j\mid W_0\overset{\mathrm{iid}}{\sim}
+(1-W_0)\,\delta_0+W_0\,\pi_S\bigl(\cdot\mid\tau\bigr),
+\qquad
+\tau=-\Phi^{-1}(W_0),
+\qquad
+W_0\sim\mathrm{Beta}(1,1),
+\end{equation*}
+which is the DSS prior with inclusion probability \(W_0=\Phi(-\tau)\sim\mathrm{Beta}(1,1)\) and the
+\(W_0\)-dependent slab \eqref{eq:relu_slab_density}, whose tails satisfy \eqref{eq:relu_slab_tail}.
+
+
+
+\paragraph{Tail behaviour of the slab distribution.}
+The event \(B=\{|\beta_j|>t\} = \{G_j|U_j|^{k}>t/\lambda\} \) and the joint log-density of \((G_j,|U_j|)\) equals \(-(g+\tau)^2/2-u^2/2\) up to constants. Using Laplace's method for integrals $\log \int_B e^{-v h(x)}\,dx = -v \min_{x \in B} h(x)\,(1+o(1))$ the tail is governed by the minimum of \((g+\tau)^2/2+u^2/2\) over the curve \(g\,u^{k}=t/\lambda\), which by a direct calculation gives
+\begin{equation}
+\log\Pr\bigl(|\beta_j|>t\mid\beta_j\neq0,\tau\bigr)
+=-c_k\Bigl(\frac{t}{\lambda}\Bigr)^{2/(k+1)}\bigl(1+o(1)\bigr) 
+\quad \text{ as } t\to\infty \text{ with } \quad 
+c_k=\frac{k+1}{2}\,k^{-k/(k+1)}.
+\label{eq:relu_slab_tail}
+\end{equation}
+For \(k\ge2\) the exponent \(2/(k+1)<1\) and the slab distribution has stretched-exponential tails, which  are heavier than Laplace tails and become heavier as \(k\) grows.
+
+
+\paragraph{Laplace-type slab ($k=1$).}
+For \(k=1\), the slab distribution is the normal scale mixture
+\begin{equation*}
+\pi_S(b\mid\tau)=\int_0^\infty \mathcal N(b\mid0,\lambda^2g^2)\,\frac{\phi(g+\tau)}{\Phi(-\tau)}\,dg ,
+\end{equation*}
+and \eqref{eq:relu_slab_tail} gives exponential tails with rate \(1/\lambda\) for every \(\tau\), \(c_1=1\).
+At \(\tau=0\) (\(W_0=1/2\)) the slab distribution {is available in closed form}: \(G_j\) is half-normal, so \(\beta_j/\lambda\) is distributed as the product of two independent standard normals.
+Substituting \(t=g^2\) and using \(\int_0^\infty t^{-1}\exp\{-t/2-c^2/(2t)\}\,dt=2K_0(|c|)\),
+\begin{equation*}
+\pi_S(b\mid\tau=0)=\frac{1}{\pi\lambda}\,K_0\!\Bigl(\frac{|b|}{\lambda}\Bigr)
+\;\sim\;\frac{1}{\sqrt{2\pi\lambda|b|}}\exp\Bigl\{-\frac{|b|}{\lambda}\Bigr\},
+\qquad |b|\to\infty,
+\end{equation*}
+where \(K_0\) is the modified Bessel function of the second kind and we used \(K_0(z)\sim\sqrt{\pi/(2z)}\,e^{-z}\).
+For general \(\tau\), a Laplace approximation of the integral around its maximiser \(g^\ast\approx\sqrt{|b|/\lambda}\) gives
+\(\log\pi_S(b\mid\tau)=-|b|/\lambda-\tau\sqrt{|b|/\lambda}+O(\log|b|)\).
+Thus, up to sub-exponential corrections, \(\pi_S(b\mid\tau)\propto\exp\{-|b|/\lambda\}\), i.e.\ the slab behaves like the Laplace (LASSO) density \(\mathrm{Lap}(b\mid0,\lambda)\) with scale \(\lambda\) in the tails, with an additional logarithmic spike at the origin since \(K_0(z)\sim-\log z\) as \(z\to0\).
+
+\subsubsection{Example 3}
+\label{app:group_relu_gate_example}
+\leavevmode\begingroup%
+Recall that Example 3 extends Example 2 to predefined groups \(\mathcal G_1,\ldots,\mathcal G_g\) of sizes \(m_\ell=|\mathcal G_\ell|\), with a single activation variable \(V_\ell\) per group,
+\begin{equation}
+A_\tau(v)=\max(v-\tau,0),
+\qquad
+S_{\lambda_\ell}(u)=\lambda_\ell\,\mathrm{sign}(u)\,|u|^{k},
+\qquad
+\tau,\;V_\ell,\;U_j\overset{\mathrm{iid}}{\sim}\mathcal N(0,1),
+\label{eq:group_relu_gate_example_appendix}
+\end{equation}
+for \(j\in\mathcal G_\ell\) and \(\ell=1,\ldots,g\), with \(\lambda_\ell>0\) fixed and \(k\in\mathbb N\), so that
+\(\beta_j=A_\tau(V_\ell)\,S_{\lambda_\ell}(U_j)=\lambda_\ell\,(V_\ell-\tau)_+\,\mathrm{sign}(U_j)\,|U_j|^{k}\) for \(j\in\mathcal G_\ell\).
+In vector form, \(\beta_{\mathcal G_\ell}=\lambda_\ell\,(V_\ell-\tau)_+\,Y_{\mathcal G_\ell}\), where \(Y_{\mathcal G_\ell}=(Y_j)_{j\in\mathcal G_\ell}\) and \(Y_j=\mathrm{sign}(U_j)|U_j|^{k}\).
+
+\paragraph{Prior inclusion probability $W_0$.}
+Since the \(U_j\) are absolutely continuous, \(\beta_{\mathcal G_\ell}\neq 0_{m_\ell}\) if and only if \(V_\ell>\tau\) almost surely, and on this event every component of \(\beta_{\mathcal G_\ell}\) is non-zero almost surely. The variables of a group are therefore included or excluded jointly and, exactly as in Examples~1 and~2,
+\begin{equation*}
+W_0=\Pr(\beta_{\mathcal G_\ell}\neq 0_{m_\ell}\mid\tau)=\Pr(V_\ell>\tau\mid\tau)=1-\Phi(\tau)=\Phi(-\tau),
+\qquad
+W_0\sim\mathrm{Unif}(0,1)=\mathrm{Beta}(1,1).
+\end{equation*}
+
+\paragraph{Slab distribution.}
+On the event \(\{V_\ell>\tau\}\) define \(H_\ell=V_\ell-\tau>0\), i.e.\ \(\beta_{\mathcal G_\ell}=\lambda_\ell\,H_\ell\,Y_{\mathcal G_\ell}\).
+Conditional on \(\tau\) and \(\{V_\ell>\tau\}\), \(H_\ell\) has the shifted truncated normal density \(p_G(h\mid\tau)=\phi(h+\tau)/\Phi(-\tau)\), \(h>0\), of Example~2.
+Since the \(U_j\), \(j\in\mathcal G_\ell\), are i.i.d.\ and independent of \((V_\ell,\tau)\), the components of \(Y_{\mathcal G_\ell}\) are i.i.d.\ with the density \(p_Y\) of Example~2 and independent of \(H_\ell\).
+For fixed \(h\), the change of variables \(b=\lambda_\ell h y\) on \(\mathbb R^{m_\ell}\) gives the slab density
+\begin{equation}
+\pi_S(b\mid\tau)=\int_0^\infty \frac{1}{(\lambda_\ell h)^{m_\ell}}
+\prod_{j\in\mathcal G_\ell} p_Y\!\Bigl(\frac{b_j}{\lambda_\ell h}\Bigr)\,\frac{\phi(h+\tau)}{\Phi(-\tau)}\,dh ,
+\qquad b=(b_j)_{j\in\mathcal G_\ell}\in\mathbb R^{m_\ell},
+\label{eq:group_relu_slab_density}
+\end{equation}
+which is symmetric about zero in every coordinate. The shared amplitude \(H_\ell\) makes the components of an active group dependent.
+
+\paragraph{Resulting DSS-prior.}
+For any measurable set \(B\subseteq\mathbb R^{m_\ell}\),
+\begin{equation*}
+\Pr(\beta_{\mathcal G_\ell}\in B\mid\tau)
+=(1-W_0)\,\delta_{0_{m_\ell}}(B)+W_0\int_B\pi_S(b\mid\tau)\,db,
+\end{equation*}
+and since the blocks \((V_\ell,(U_j)_{j\in\mathcal G_\ell})\) are independent across groups and independent of \(\tau\), the group vectors are conditionally independent,
+\begin{equation*}
+\beta_{\mathcal G_\ell}\mid W_0\overset{\mathrm{ind}}{\sim}
+(1-W_0)\,\delta_{0_{m_\ell}}+W_0\,\pi_S\bigl(\cdot\mid\tau\bigr),
+\quad \ell=1,\ldots,g,
+\qquad
+\tau=-\Phi^{-1}(W_0),
+\qquad
+W_0\sim\mathrm{Beta}(1,1),
+\end{equation*}
+which is the group-level DSS prior of the main text with inclusion probability \(W_0=\Phi(-\tau)\sim\mathrm{Beta}(1,1)\) and the \(W_0\)-dependent group slab \eqref{eq:group_relu_slab_density}. For \(\mathcal G_\ell=\{\ell\}\) and \(\lambda_\ell=\lambda\) it reduces to Example~2.
+
+\paragraph{Group-LASSO-type slab ($k=1$).}
+For \(k=1\), \(Y_{\mathcal G_\ell}\sim\mathcal N_{m_\ell}(0_{m_\ell},I_{m_\ell})\), with \(I_{m_\ell}\) the identity matrix, and the slab distribution is the normal scale mixture
+\begin{equation*}
+\pi_S(b\mid\tau)=\int_0^\infty \mathcal N_{m_\ell}\bigl(b\mid 0_{m_\ell},\lambda_\ell^2h^2I_{m_\ell}\bigr)\,\frac{\phi(h+\tau)}{\Phi(-\tau)}\,dh ,
+\end{equation*}
+which depends on \(b\) only through \(\|b\|_2\). The logarithm of the integrand equals \(-\|b\|_2^2/(2\lambda_\ell^2h^2)-(h+\tau)^2/2\) up to terms of order \(\log h\), so the Laplace approximation of Example~2, with \(|b|\) replaced by \(\|b\|_2\) and maximiser \(h^\ast\approx\sqrt{\|b\|_2/\lambda_\ell}\), gives
+\(\log\pi_S(b\mid\tau)=-\|b\|_2/\lambda_\ell-\tau\sqrt{\|b\|_2/\lambda_\ell}+O(\log\|b\|_2)\) as \(\|b\|_2\to\infty\).
+Thus, up to sub-exponential corrections, \(\pi_S(\beta_{\mathcal G_\ell}\mid\tau)\propto\exp\{-\|\beta_{\mathcal G_\ell}\|_2/\lambda_\ell\}\), i.e.\ in the tails the slab behaves like the density associated with the group-LASSO penalty \(\|\beta_{\mathcal G_\ell}\|_2/\lambda_\ell\).\endgroup
+
+\subsection{Derivation of the negative ELBO}
+\label{app:elbo_derivation}
+Write \(x=(V,U,\tau)'\in\mathbb R^{2p+1}\) for the latent variables, \({\pi_{V,U,\tau}}(x)\) for their prior density and \(f_\beta(\mathcal D_n)\) for the likelihood.
+For a smoothing level \(\delta>0\), let \(\beta^{(\delta)}(x)=\widetilde A^{(\delta)}_\tau(V)\odot S_\lambda(U)\) denote the coefficient vector induced by the surrogate activation, and define the corresponding smoothed posterior
+\begin{equation}
+\pi^{(\delta)}_{V,U,\tau}(x\mid\mathcal D_n)
+=\frac{f_{\beta^{(\delta)}(x)}(\mathcal D_n)\,{\pi_{V,U,\tau}}(x)}{m^{(\delta)}(\mathcal D_n)},
+\qquad
+m^{(\delta)}(\mathcal D_n)=\int_{\mathbb R^{2p+1}} f_{\beta^{(\delta)}(x)}(\mathcal D_n)\,{\pi_{V,U,\tau}}(x)\,dx .
+\label{eq:smoothed_posterior}
+\end{equation}
+Only the likelihood depends on \(\delta\). Since \(\widetilde A^{(\delta)}_\tau(v)\to A_\tau(v)\) as \(\delta\to0\), the unnormalised density in \eqref{eq:smoothed_posterior} converges pointwise to that of the posterior \(\pi_{V,U,\tau}(\cdot\mid\mathcal D_n)\) of the main text.
+
+\paragraph{Step 1: KL divergence and the ELBO.}
+For any density \({q_\theta}\) on \(\mathbb R^{2p+1}\) and \(X\sim {q_\theta}\),
+\begin{align*}
+{\mathrm{KL}}\bigl[{q_\theta}\,\|\,\pi^{(\delta)}_{V,U,\tau}(\cdot\mid\mathcal D_n)\bigr{]}
+&=\mathbb E_{{q_\theta}}\Bigl[\log {q_\theta}(X)-\log\pi^{(\delta)}_{V,U,\tau}(X\mid\mathcal D_n)\Bigr]\\
+&=\mathbb E_{{q_\theta}}\Bigl[\log {q_\theta}(X)-\log f_{\beta^{(\delta)}(X)}(\mathcal D_n)-\log{\pi_{V,U,\tau}}(X)\Bigr]+\log m^{(\delta)}(\mathcal D_n)\\
+&=\mathcal L^{(\delta)}(\theta)+\log m^{(\delta)}(\mathcal D_n).
+\end{align*}
+The log-evidence \(\log m^{(\delta)}(\mathcal D_n)\) does not depend on \(\theta\), so minimising the KL divergence over \(\theta\) is equivalent to minimising \(\mathcal L^{(\delta)}(\theta)\).
+Moreover, since the KL divergence is non-negative,
+\(-\mathcal L^{(\delta)}(\theta)\le\log m^{(\delta)}(\mathcal D_n)\):
+\(-\mathcal L^{(\delta)}(\theta)\) is the evidence lower bound (ELBO), and \(\mathcal L^{(\delta)}(\theta)\) is the negative ELBO.
+
+\paragraph{Step 2: Change of variables.}
+Under the flow, \(X=T_\theta Z\) with \(Z\sim q_{\theta_0}=N_{2p+1}(\mu_Z,\mathrm{Diag}\{\sigma_Z^2\})\) and \(T_\theta\) a bijection.
+Evaluating the change-of-variables formula of the main text, \({q_\theta}(x)=q_{\theta_0}(z_0)\,|\det J_{T_\theta}(z_0)|^{-1}\) with \(z_0=T_\theta^{-1}(x)\), at \(x=T_\theta z\), so that \(T_\theta^{-1}(x)=z\), gives
+\begin{equation*}
+\log {q_\theta}(T_\theta z)=\log q_{\theta_0}(z)-\log\bigl|\det J_{T_\theta}(z)\bigr| .
+\end{equation*}
+
+\paragraph{Step 3: Reparameterisation.}
+Because \(X\) and \(T_\theta Z\) have the same distribution, \(\mathbb E_{{q_\theta}}[g(X)]=\mathbb E_{q_{\theta_0}}[g(T_\theta Z)]\) for every integrable \(g\).
+Applying this to the integrand of Step~1 and substituting Step~2,
+\begin{equation}
+\mathcal L^{(\delta)}(\theta)
+=\mathbb E_{q_{\theta_0}(Z)}\Bigl\{\log q_{\theta_0}(Z)-\log\bigl|\det J_{T_\theta}(Z)\bigr|
+-\log f_{\beta^{(\delta)}(T_\theta Z)}(\mathcal D_n)-\log{\pi_{V,U,\tau}}(T_\theta Z)\Bigr\},
+\label{eq:neg_elbo_appendix}
+\end{equation}
+which is the negative ELBO of the main text. Neither \({q_\theta}\) at arbitrary points nor the inverse \(T_\theta^{-1}\) is needed; only forward passes \(Z\mapsto T_\theta Z\).
+
+\paragraph{Step 4: Log-determinant of the composed flow.}
+Let \(z_0=z\) and \(z_k=T^{(k)}_{\theta_k}(z_{k-1})\) for \(k=1,\ldots,K\). By the chain rule,
+\(J_{T_\theta}(z)=J_{T^{(K)}_{\theta_K}}(z_{K-1})\cdots J_{T^{(1)}_{\theta_1}}(z_0)\), and hence
+\begin{equation*}
+\log\bigl|\det J_{T_\theta}(z)\bigr|=\sum_{k=1}^{K}\log\bigl|\det J_{T^{(k)}_{\theta_k}}(z_{k-1})\bigr| .
+\end{equation*}
+Each coupling layer has a triangular Jacobian, so its determinant is the product of its diagonal entries and each term costs \(O(p)\) to evaluate.
+
+\paragraph{Step 5: Monte Carlo estimate and gradients.}
+Write the base sample as \(Z=\mu_Z+\sigma_Z\odot\varepsilon\) with \(\varepsilon\sim N_{2p+1}(0,I)\), so that
+\(\log q_{\theta_0}(Z)=-\sum_{i=1}^{2p+1}\log\sigma_{Z,i}-\tfrac12\|\varepsilon\|^2-\tfrac{2p+1}{2}\log(2\pi)\).
+Then \(\mathcal L^{(\delta)}(\theta)=\mathbb E_{\varepsilon}\bigl[\ell^{(\delta)}(\theta;\varepsilon)\bigr]\), where \(\ell^{(\delta)}(\theta;\varepsilon)\) denotes the term in braces in \eqref{eq:neg_elbo_appendix} evaluated at \(Z=\mu_Z+\sigma_Z\odot\varepsilon\).
+For i.i.d.\ draws \(\varepsilon^{(1)},\ldots,\varepsilon^{(R)}\), the average \(R^{-1}\sum_{r=1}^R\ell^{(\delta)}(\theta;\varepsilon^{(r)})\) is an unbiased estimate of \(\mathcal L^{(\delta)}(\theta)\); this is the Monte Carlo approximation of the main text with \(Z^{(r)}=\mu_Z+\sigma_Z\odot\varepsilon^{(r)}\).
+Since the distribution of \(\varepsilon\) does not depend on \(\theta\), and provided \(\ell^{(\delta)}(\cdot;\varepsilon)\) is differentiable with a dominating integrable bound on its gradient,
+\begin{equation*}
+\nabla_\theta\mathcal L^{(\delta)}(\theta)=\mathbb E_\varepsilon\bigl[\nabla_\theta\ell^{(\delta)}(\theta;\varepsilon)\bigr]
+\approx R^{-1}\sum_{r=1}^R\nabla_\theta\ell^{(\delta)}(\theta;\varepsilon^{(r)}),
+\end{equation*}
+which gives the unbiased pathwise gradient used for stochastic optimisation \citep{rezende2015variational}.
+
+\paragraph{Role of the smoothing parameter $\delta$.}
+The likelihood term enters \(\nabla_\theta\ell^{(\delta)}\) through \(\partial\beta^{(\delta)}/\partial(V,\tau)\), i.e.\ through the derivative of the activation.
+For the hard gate \(A_\tau(v)=\mathbf 1\{v>\tau\}\) this derivative is zero almost everywhere, so the pathwise gradient carries no information about moving \(V_j\) across the threshold \(\tau\), even though the objective itself depends on it: with a discontinuous integrand, the interchange of gradient and expectation above fails.
+Replacing \(A_\tau\) by a surrogate \(\widetilde A^{(\delta)}_\tau\) with continuous derivatives in \((v,\tau)\) makes the interchange valid, at the cost of targeting the smoothed posterior \eqref{eq:smoothed_posterior} rather than the original one; the latter is recovered as \(\delta\to0\).
+
+% ==============================================================
+% Appendix B
+% ==============================================================
+
+\section{Experimental Protocol}
+\label{app:experimental_protocol}
+\setcounter{table}{0}
+\renewcommand{\thetable}{\thesection.\arabic{table}}
+
+\subsection{Simulation Settings and Data Generation}
+\label{app:data_generation}
+
+We generated one data set for each setting in Table~\ref{tab:simulation_settings} and each seed \(s=400,\ldots,409\). All methods used the same data and split within a setting and seed. The truth is the coefficient vector used to generate the response, with active set \(\mathcal A\) of size ten.
+
+\paragraph{Design and coefficients.}
+A NumPy \texttt{default\_rng} stream seeded with \(s\) first generated an \(n\times p\) matrix of independent standard normal entries. We sampled ten distinct column indices uniformly without replacement. In increasing index order, we assigned independent equiprobable signs and then independent magnitudes uniform on \([a,b]\). Let \(\beta^0\) denote this vector, with zeros elsewhere. The three correlated designs kept this support and these coefficients but replaced the design using a stream seeded with \(s+991\). For independent \(Z_{ij}\sim N(0,1)\), the raw columns were
+\[
+ X^*_{i1}=Z_{i1},\qquad
+ X^*_{ij}=\rho X^*_{i,j-1}+\sqrt{1-\rho^2}\,Z_{ij},\quad j=2,\ldots,p.
+\]
+Thus the population correlation before standardization was \(\rho^{|j-k|}\) between columns \(j\) and \(k\). In every design we centered each column and divided by its standard deviation (divisor \(n\)) plus \(10^{-12}\), using all rows before splitting.
+
+\begin{table}[!htbp]
+\centering\small
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}llrrccc@{}}
+\toprule
+Setting & Response & \(n\) & \(p\) & \(\rho\) & Raw \([a,b]\) & \(\sigma^2\) \\
+\midrule
+Baseline & Gaussian & 160 & 100 & 0 & $[0.3,2.0]$ & 1 \\
+AR(1), \(\rho=.25\) & Gaussian & 160 & 100 & .25 & $[0.3,2.0]$ & 1 \\
+AR(1), \(\rho=.50\) & Gaussian & 160 & 100 & .50 & $[0.3,2.0]$ & 1 \\
+AR(1), \(\rho=.75\) & Gaussian & 160 & 100 & .75 & $[0.3,2.0]$ & 1 \\
+Poisson & Count & 160 & 100 & 0 & $[0.3,2.0]$ & -- \\
+Synthetic logistic & Bernoulli & 160 & 100 & 0 & $[0.3,2.0]$ & -- \\
+Weak signal & Gaussian & 160 & 100 & 0 & $[0.1,0.5]$ & 1 \\
+Low SNR & Gaussian & 160 & 100 & 0 & $[0.3,2.0]$ & 10 \\
+High-dimensional & Gaussian & 100 & 500 & 0 & $[0.3,2.0]$ & 1 \\
+\bottomrule
+\end{tabular*}
+\caption{Simulation designs. The magnitude range precedes the Poisson rescaling. The variance column refers to additive Gaussian noise.}
+\label{tab:simulation_settings}
+\end{table}
+
+\paragraph{Responses.}
+Write \(l=X\beta^0\). All models use zero intercept. For Gaussian regression we generated \(Y_i^*=l_i+\sigma e_i\) with independent \(e_i\sim N(0,1)\) and stored \(Y_i=Y_i^*-\overline{Y^*}\). Noise came from the design stream after coefficient generation for independent designs and from the replacement stream after generating the correlated predictors for AR(1).
+
+For Poisson regression we set
+\[
+ c_{\rm P}=\min\left\{
+ \frac{0.70}{\operatorname{sd}_n(l)+10^{-12}},
+ \frac{1.70}{\max_i |l_i|+10^{-12}}\right\},\qquad
+ Y_i\mid X\sim\operatorname{Poisson}\!\left(\exp(c_{\rm P}l_i)\right).
+\]
+Here \(\operatorname{sd}_n\) uses divisor \(n\). The Poisson truth is \(c_{\rm P}\beta^0\). In every other setting the truth is \(\beta^0\). In particular, the logistic experiment used the original coefficient scale and drew \(Y_i\mid X\sim\operatorname{Bernoulli}((1+\exp(-l_i))^{-1})\). Each non-Gaussian setting used a fresh stream seeded with \(s+991\) for its responses.
+
+\paragraph{Data split.}
+For each data set we permuted the rows using NumPy's \texttt{default\_rng(12345)}. The successive training, validation and test blocks contained \(96/32/32\) observations for \(n=160\) and \(60/20/20\) for \(n=100\). The reference sampler and all fits used the same training rows. We reserved validation rows for checkpoint evaluation and test rows for prediction.
+
+\subsection{Prior Specifications}
+\label{app:prior_specifications}
+
+For the three flows and the indicator-based MH benchmark, the {LVR-DSS} prior is the special case of Section~\ref{app:hard_gate_example} with \(\lambda=1\). The \(2p+1\) variables \(U_j,V_j,\tau\) are independent standard normals, with one shared \(\tau\). Thus
+\[
+ \beta_j=U_j\,\mathbf 1\{V_j>\tau\},\qquad
+ \Pr(\beta_j\ne 0\mid\tau)=1-\Phi(\tau),\qquad
+ |\mathcal A|\mid\tau\sim\mathrm{Binomial}\bigl(p,1-\Phi(\tau)\bigr).
+\]
+Here \(\mathcal A\) denotes the random support under the prior. Its size varies with the threshold even though each simulated truth has ten signals. The Gaussian likelihood uses the known variance in Table~\ref{tab:simulation_settings}. The trainable diagonal Gaussian at the input of the flow is a variational distribution. Its parameters and the training temperature do not enter the prior. Sections~\ref{app:methods} and~\ref{app:mcmc} describe the mean-field approximation and the MH benchmark.
+
+\subsection{Compared Posterior Approximations}
+\label{app:methods}
+
+\paragraph{MFVB-DSS.}
+The mean-field approximation factorizes across predictors,
+\[
+ q(\beta)=\prod_{j=1}^p
+ \bigl[(1-r_j)\delta_0(\beta_j)+r_j\,\mathcal N(\beta_j\mid m_j,s_j^2)\bigr].
+\]
+Here \(r_j\) is the inclusion probability, and \(m_j,s_j\) are the mean and standard deviation conditional on inclusion. This model uses explicit Bernoulli indicators. Gaussian regression estimates the common inclusion probability and slab variance by variational EM. For Poisson and logistic regression, the slab variance is one and the optimal variational factor for the common inclusion probability under a uniform prior is \(\mathrm{Beta}(1+\sum_j r_j,1+p-\sum_j r_j)\).
+
+\paragraph{Flow approximations.}
+The three flows use the same {LVR-DSS} coordinates. For training, the likelihood uses
+\(U_j[1+\exp\{-(V_j-\tau)/\delta\}]^{-1}\) at a fixed temperature \(\delta\).
+Posterior sampling uses the exact indicator. Each affine transformation updates one block given the current values of its complement. The three constructions differ in the blocks updated over \(K\) cycles.
+\begin{itemize}
+\item \textbf{RAT-Flow} updates the local magnitudes \(U\), then the local activations \(V\), then the shared threshold \(\tau\). Each cycle has three transformations.
+\item \textbf{Generic affine} alternates the even and odd positions of \((U,V,\tau)\) over \(3K\) transformations, starting with the even positions in one-based indexing. The final coordinate \(\tau\) belongs to the odd block.
+\item \textbf{Thinner partition} makes five updates per cycle. It transforms the first and second contiguous halves of \(U\), then the corresponding halves of \(V\), and finally \(\tau\).
+\end{itemize}
+All conditioners have two hidden layers of 64 ReLU units. The output layer starts at zero, so the initial transformation is the identity. A raw log-scale \(h\) becomes \(2\tanh(h/2)\).
+
+\paragraph{Reference draws.}
+All four approximations are scored against the same matched MCMC sample for each data set. The MH chains in Section~\ref{app:mcmc} are separate from the scoring sample. The conditional distributions of nonzero coefficients differ between the reference and the hard-gate model, so posterior distances can reflect both the slab specification and approximation error.
+
+\subsection{Optimization and Posterior Sampling}
+\label{app:optimization}
+
+\paragraph{Mean-field fits.}
+MFVB-DSS used one start, double precision, full-batch Adam with learning rate \(0.035\), and gradient norm clipping at 50. For Gaussian responses, the initial common inclusion probability and slab variance were \(0.1\) and 1. Over 700 updates, 30 M-steps set these parameters to \(\sum_j r_j/p\) and \(\sum_j r_j(m_j^2+s_j^2)/\sum_j r_j\), respectively. We retained the solution after ten additional E-step updates. For Poisson and logistic responses, the objective used the exact expected log likelihood and the Jaakkola--Jordan bound, respectively. Among 700 steps we retained the parameters immediately after the step with the lowest pre-update negative bound, resolving ties in favor of the earlier step.
+
+
+\paragraph{Training.}
+We use the minimum number of epochs required to reach stability during training. RAT-Flow ran for 800 epochs and each control for 1,100. Each epoch used one full-batch Adam update in single precision with 64 reparameterized samples, gradient norm clipping at 3, moment coefficients \((0.9,0.999)\), \(\epsilon=10^{-8}\) and no weight decay. Logistic regression used a constant learning rate. For the other settings, stage \(i=0\) was a 100-epoch warm-up and the learning rate was
+\[
+ \eta_i=\eta_0\max\{0.5,\rho_\eta^{\max(i-1,0)}\}.
+\]
+Subsequent stages lasted ten epochs, except under weak signal, where the first two lasted nine epochs each and the rest lasted eight. We truncated the last stage at the training budget.
+
+\paragraph{Posterior draws and selection.}
+For simulation seed \(s\), each variational method generated 5,000 draws with seed \(s+130000\). The flows used seed \(s\) for initialization and training, with a reset to \(s+240000\) for logistic training draws. For the flows, we computed
+\[
+ \gamma_j^{(r)}=\mathbf 1\{V_j^{(r)}>\tau^{(r)}\},\qquad
+ \beta_j^{(r)}=U_j^{(r)}\gamma_j^{(r)},\qquad
+ \widehat{\mathrm{PIP}}_j=\frac{1}{5000}\sum_{r=1}^{5000}\gamma_j^{(r)} .
+\]
+MFVB-DSS sampled Bernoulli indicators and independent conditional Gaussian magnitudes. It used \(r_j\) for selection except in logistic regression, where it used the empirical inclusion frequency. We selected variables with PIP strictly above \(0.5\) outside the logistic setting. For logistic regression, we ranked positive PIPs in descending order and kept the largest leading set with mean \(1-\widehat{\mathrm{PIP}}_j\) at most \(0.20\), including tied groups in full. If no group qualified, the selected set was empty.
+
+\subsection{MCMC Reference and Convergence Diagnostics}
+\label{app:mcmc}
+
+\paragraph{MH target.}
+For the MH benchmark, let \(z=(U_1,\ldots,U_p,V_1,\ldots,V_p,\tau)\)
+and \(\beta_j(z)=U_j\mathbf 1\{V_j>\tau\}\). With independent standard
+normal latent coordinates, the log posterior up to an additive constant is
+\[
+ \ell(z)=\sum_{i\in\mathcal I_{\rm tr}}
+ \log f\bigl(y_i\mid x_i^\top\beta(z)\bigr)-\tfrac12\lVert z\rVert_2^2 ,
+\]
+where \(\mathcal I_{\rm tr}\) denotes the training set and \(f\) is the
+Gaussian, Poisson or Bernoulli likelihood in Section~\ref{app:data_generation}.
+
+\paragraph{Convergence diagnostics.}
+For each of the nine settings and each seed from 400 to 409, the timing benchmark
+used eight independent chains initialized from the prior. Each sweep
+visited the \(2p+1\) coordinates in the order shown above. For coordinate
+\(k\), we proposed \(z'_k=z_k+h_k\xi\), with \(\xi\sim\mathcal N(0,1)\),
+and accepted the proposal with probability
+\(\min\{1,\exp[\ell(z')-\ell(z)]\}\).
+
+All proposal standard deviations \(h_{k}\) were initialized to \(0.10\) and adapted every 100 sweeps during warm-up toward a target acceptance rate of \(0.44\). After 10,000 warm-up sweeps, we fixed the proposal scales and ran each chain for an initial 50,000 sweeps. At each checkpoint, we evaluated convergence using all unthinned post-warm-up draws (i.e., all states after the first 10,000 sweeps). Across all estimable quantities, we required a maximum rank-normalized split \(\widehat{R} \leq 1.01\), a minimum bulk effective sample size (ESS) of 400, and a minimum tail ESS of 400. If any criterion was not met, we extended the chains in increments of 50,000 sweeps and recomputed the diagnostics on the cumulative post-warm-up draws until all thresholds were satisfied.
+
+Complex posterior geometry can require substantially longer runs.
+At seed 400, seven settings met the criteria at 50,000 sweeps per chain,
+synthetic logistic regression at 150,000 and the high-dimensional setting
+at 350,000 (Section~\ref{app:diagnostics}). 
+
+\subsection{Computing Environment and Runtime Protocol}
+\label{app:computing_environment}
+
+\paragraph{Resources.}
+We ran CPU jobs under Slurm at the Minnesota Supercomputing Institute. The archived environment reports Rocky Linux 8.10 (x86-64), Python 3.11.15 in the \texttt{nf311} environment, PyTorch 2.11.0+cpu and R 4.2.2. The formal flow and MH jobs used one CPU per task and a 24-hour limit. We requested 32 GiB for each flow fit (256 GiB for \(p>n\)) and 16 GiB for each new MH benchmark. We limited OpenMP, MKL, OpenBLAS and NumExpr to one thread and used one PyTorch thread for each flow fit. The historical MH launcher requested one CPU, 24 GiB and 96 hours, with single-threaded numerical libraries.
+
+MFVB-DSS measurements came from separate CPU jobs with eight allocated cores and 96 GiB for the first eight designs. For \(p>n\) we used the archived MFVB-DSS fits that initialized the flows, with eight allocated cores and 256 GiB. MFVB-DSS used up to eight numerical threads, except for logistic regression, which used two. Times therefore reflect the resources of the individual runs.
+
+\paragraph{Variational methods.}
+Fit time includes initialization, optimization, checkpoint evaluation and restoration of the selected parameters. For flows it includes transferring the saved MFVB-DSS parameters but excludes the earlier MFVB-DSS fit. The generation timer covers 5,000 draws, decoding and inclusion summaries. Total time is their sum within each seed. Data preparation, reference sampling, writing results and subsequent scoring are excluded. Peak resident set size (RSS) is the Python process high-water mark in MiB, read after generation for flows and obtained from the fit process for MFVB-DSS.
+
+\paragraph{MH timing.}
+The baseline, weak-signal, low-SNR and high-dimensional results use the original Gaussian benchmarks for seeds 400--409. We timed the same component-wise algorithm for the three AR(1) designs and the two non-Gaussian likelihoods in the formal rerun. Each R process ran eight chains sequentially. For chain times \(t_c\) and recorded R-side overhead \(h\), the eight-way equivalents are
+\[
+ t_{\rm fit}=\tfrac18\sum_{c=1}^{8}t_c,\qquad
+ t_{\rm total}=t_{\rm fit}+h/8 .
+\]
+These estimates assume ideal parallelism. Generation occurs within the chain loop. The external R process clock includes startup, and the Slurm job clock includes the surrounding batch work. Neither clock enters the reported estimates. We report the peak RSS of the single R process measured by GNU time, converting KiB to MiB. Simultaneous memory use for eight concurrent processes was not measured.
+
+\clearpage
+\section{Additional Experimental Results}
+\label{app:additional_results}
+\setcounter{table}{0}
+
+\subsection{Full Simulation Posterior Recovery}
+\label{app:recovery}
+Table~\ref{tab:appendix_posterior} compares $M=5{,}000$ draws per method with $M$ matched MCMC draws, including zeros. Within each seed we take median marginal SKL and $W_1$ over ten active coefficients and median pairwise SKL over the first ten pairs in lexicographic order of decreasing absolute effect rank. For SKL we evaluate Gaussian kernel densities on a shared grid (128 points or $35\times35$), floor at $10^{-12}$, normalize and average the two directed KL divergences. Each axis spans both samples' 0.1st to 99.9th percentiles with 10\% padding at each end. For high-dimensional Generic affine at seed 403, we retain nine valid marginal and nine valid pairwise SKLs, excluding singular estimates.
+
+Let $x_{j(r)},y_{j(r)}$ be ordered draws for coordinate $j$ and $a_{\ell(r)},b_{\ell(r)}$ ordered projections of the full active vectors. Methods share $L=256$ directions obtained by normalizing independent standard Gaussian vectors (NumPy seed $s+1927$ for data seed $s$).
+\[
+ W_{1,j}=\frac{1}{M}\sum_{r=1}^M |x_{j(r)}-y_{j(r)}|,\qquad
+ \mathrm{SW}_2=\left\{\frac{1}{LM}\sum_{\ell=1}^L\sum_{r=1}^M
+ (a_{\ell(r)}-b_{\ell(r)})^2\right\}^{1/2}.
+\]
+For Sections~\ref{app:recovery}--\ref{app:selection}, we form 95\% percentile bootstrap intervals using 5,000 resamples of the ten ordered seeds, with the same indices across methods and metrics (NumPy \texttt{default\_rng(2027)}).
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\centering
+\footnotesize
+\setlength{\aboverulesep}{1.1pt}\setlength{\belowrulesep}{1.5pt}
+\setlength{\tabcolsep}{8.2pt}
+\renewcommand{\arraystretch}{1.00}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llcccc}
+\toprule
+Setting & Method & $10\, D_{\mathrm{pair}}$ & $10\, D_{\mathrm{marg}}$ & $100\,\mathrm{SW}_2$ & $100\, W_{1,\mathrm{marg}}$ \\
+\midrule
+\multirow{4}{*}{Gaussian baseline} & MFVB-DSS & \mci{1.6}{1.4}{1.9} & \mci{0.8}{0.7}{0.9} & \mci{4.6}{4.1}{5.2} & \mci{2.4}{2.2}{2.7} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{0.4}{0.3}{0.5} & \cellcolor{methodgreen}\bmci{0.1}{0.1}{0.2} & \cellcolor{methodgreen}\bmci{2.5}{2.1}{2.8} & \cellcolor{methodgreen}\bmci{1.6}{1.4}{2.0} \\
+ & Generic affine & \mci{1.5}{1.4}{1.5} & \mci{0.7}{0.7}{0.8} & \mci{4.2}{3.9}{4.4} & \mci{2.0}{1.9}{2.2} \\
+ & Thinner partition & \mci{1.5}{1.4}{1.5} & \mci{0.7}{0.7}{0.8} & \mci{4.2}{3.9}{4.5} & \mci{2.1}{2.0}{2.3} \\
+\midrule
+\multirow{4}{*}{AR(1), $\rho=.25$} & MFVB-DSS & \mci{2.0}{1.6}{2.3} & \mci{0.9}{0.8}{1.0} & \mci{5.0}{4.5}{5.4} & \mci{2.6}{2.3}{2.9} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{0.5}{0.4}{0.8} & \cellcolor{methodgreen}\bmci{0.2}{0.1}{0.2} & \cellcolor{methodgreen}\bmci{2.8}{2.2}{3.4} & \cellcolor{methodgreen}\bmci{1.6}{1.2}{1.9} \\
+ & Generic affine & \mci{1.8}{1.5}{2.0} & \mci{0.9}{0.8}{1.0} & \mci{4.5}{4.2}{4.8} & \mci{2.3}{2.0}{2.6} \\
+ & Thinner partition & \mci{1.8}{1.5}{2.1} & \mci{0.9}{0.7}{1.0} & \mci{4.6}{4.3}{4.9} & \mci{2.3}{2.1}{2.6} \\
+\midrule
+\multirow{4}{*}{AR(1), $\rho=.50$} & MFVB-DSS & \mci{3.7}{2.3}{5.5} & \mci{1.3}{1.0}{1.6} & \mci{6.0}{4.9}{7.3} & \mci{3.4}{2.8}{4.1} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{1.0}{0.5}{1.7} & \cellcolor{methodgreen}\bmci{0.3}{0.2}{0.3} & \cellcolor{methodgreen}\bmci{4.1}{3.0}{5.2} & \cellcolor{methodgreen}\bmci{1.7}{1.4}{2.0} \\
+ & Generic affine & \mci{3.4}{2.1}{5.1} & \mci{1.3}{1.0}{1.6} & \mci{5.6}{4.6}{6.7} & \mci{3.1}{2.5}{3.7} \\
+ & Thinner partition & \mci{3.5}{2.2}{5.3} & \mci{1.3}{1.1}{1.6} & \mci{5.7}{4.7}{6.8} & \mci{3.1}{2.5}{3.8} \\
+\midrule
+\multirow{4}{*}{AR(1), $\rho=.75$} & MFVB-DSS & \mci{17.5}{8.0}{33.7} & \mci{6.0}{3.4}{9.9} & \mci{15.4}{9.0}{25.1} & \mci{7.9}{5.6}{10.9} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{4.9}{1.7}{10.1} & \cellcolor{methodgreen}\bmci{1.2}{0.5}{2.4} & \cellcolor{methodgreen}\bmci{11.5}{5.5}{20.5} & \cellcolor{methodgreen}\bmci{5.4}{3.0}{8.7} \\
+ & Generic affine & \mci{15.0}{7.1}{27.0} & \mci{5.4}{3.3}{8.4} & \mci{14.3}{8.3}{23.3} & \mci{7.3}{5.1}{10.2} \\
+ & Thinner partition & \mci{15.2}{7.4}{27.3} & \mci{5.4}{3.4}{8.4} & \mci{14.7}{8.6}{23.8} & \mci{7.3}{5.1}{10.2} \\
+\midrule
+\multirow{4}{*}{Poisson} & MFVB-DSS & \mci{6.4}{4.6}{8.2} & \mci{3.9}{3.4}{4.5} & \mci{4.5}{3.2}{5.9} & \mci{0.8}{0.5}{1.3} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{1.5}{1.1}{2.2} & \cellcolor{methodgreen}\mci{0.6}{0.5}{0.8} & \cellcolor{methodgreen}\bmci{2.9}{1.9}{4.1} & \cellcolor{methodgreen}\mci{0.3}{0.2}{0.5} \\
+ & Generic affine & \mci{1.7}{1.1}{2.7} & \mci{0.6}{0.5}{0.8} & \mci{3.2}{2.2}{4.2} & \mci{0.4}{0.2}{0.6} \\
+ & Thinner partition & \mci{1.7}{1.0}{2.9} & \bmci{0.5}{0.4}{0.5} & \mci{3.3}{2.2}{4.5} & \bmci{0.3}{0.2}{0.5} \\
+\midrule
+\multirow{4}{*}{Synthetic logistic} & MFVB-DSS & \mci{99.1}{85.5}{111.8} & \mci{66.5}{49.4}{84.4} & \mci{146.0}{106.2}{184.6} & \mci{90.8}{55.7}{127.2} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{13.6}{9.8}{18.7} & \cellcolor{methodgreen}\bmci{5.4}{3.2}{8.5} & \cellcolor{methodgreen}\bmci{88.1}{68.5}{112.3} & \cellcolor{methodgreen}\bmci{51.0}{28.7}{78.8} \\
+ & Generic affine & \mci{34.7}{20.1}{51.8} & \mci{15.6}{6.3}{26.7} & \mci{89.4}{60.2}{118.4} & \mci{52.1}{29.1}{76.0} \\
+ & Thinner partition & \mci{41.4}{24.5}{59.5} & \mci{19.7}{8.6}{32.6} & \mci{98.5}{66.5}{132.2} & \mci{58.9}{33.3}{88.3} \\
+\midrule
+\multirow{4}{*}{Weak signal} & MFVB-DSS & \mci{3.2}{2.3}{4.1} & \mci{1.2}{0.9}{1.5} & \mci{4.2}{3.6}{4.7} & \mci{2.8}{2.1}{3.6} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{1.3}{0.9}{1.6} & \cellcolor{methodgreen}\bmci{0.4}{0.3}{0.6} & \cellcolor{methodgreen}\bmci{3.3}{2.9}{3.6} & \cellcolor{methodgreen}\bmci{1.5}{1.0}{2.0} \\
+ & Generic affine & \mci{3.0}{2.3}{3.9} & \mci{1.4}{1.1}{1.8} & \mci{5.0}{4.6}{5.5} & \mci{2.9}{2.3}{3.6} \\
+ & Thinner partition & \mci{2.6}{2.1}{3.3} & \mci{1.2}{0.9}{1.6} & \mci{5.0}{4.5}{5.4} & \mci{2.8}{2.2}{3.5} \\
+\midrule
+\multirow{4}{*}{Low SNR} & MFVB-DSS & \mci{3.2}{2.6}{3.9} & \mci{1.6}{1.3}{1.9} & \mci{15.4}{12.8}{18.1} & \mci{9.9}{8.3}{11.4} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{1.2}{1.0}{1.5} & \cellcolor{methodgreen}\bmci{0.6}{0.5}{0.8} & \cellcolor{methodgreen}\bmci{12.1}{9.7}{14.6} & \cellcolor{methodgreen}\bmci{7.2}{5.5}{8.8} \\
+ & Generic affine & \mci{4.9}{3.4}{6.5} & \mci{1.6}{1.4}{1.8} & \mci{13.6}{11.9}{15.3} & \mci{10.0}{8.4}{11.7} \\
+ & Thinner partition & \mci{4.9}{3.2}{6.7} & \mci{1.7}{1.4}{2.0} & \mci{13.2}{10.8}{15.5} & \mci{9.8}{8.1}{11.4} \\
+\midrule
+\multirow{4}{*}{High-dimensional} & MFVB-DSS & \mci{16.5}{8.9}{25.4} & \mci{8.1}{4.4}{12.4} & \mci{19.4}{13.8}{25.2} & \mci{10.9}{7.3}{15.1} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{10.5}{5.5}{16.3} & \cellcolor{methodgreen}\bmci{5.5}{3.0}{8.7} & \cellcolor{methodgreen}\mci{17.8}{12.3}{23.6} & \cellcolor{methodgreen}\bmci{10.3}{6.5}{14.8} \\
+ & Generic affine & \mci{13.8}{10.9}{16.7} & \mci{7.9}{6.1}{9.9} & \bmci{17.5}{13.7}{21.6} & \mci{11.2}{8.5}{14.1} \\
+ & Thinner partition & \mci{14.3}{11.6}{17.0} & \mci{8.1}{6.6}{9.6} & \mci{17.9}{14.4}{21.7} & \mci{11.6}{9.0}{14.4} \\
+\bottomrule
+\end{tabular}%
+}
+\captionof{table}{Means and 95\% intervals over seeds 400--409. SKLs are multiplied by 10 and Wasserstein distances by 100. Bold marks the smallest unrounded mean per setting and metric.}
+\label{tab:appendix_posterior}
+\end{minipage}
+
+\clearpage
+\subsection{Computational Cost}
+\label{app:cost}
+Table~\ref{tab:appendix_computation} reports median times across seeds. For each variational fit we add fitting and generation times within a seed before taking the median. Flow times exclude the separate MFVB-DSS initialization fit.
+For MH, we divide the summed time of eight sequential chains by eight. Total also includes R-side overhead before division. The chains generate draws during sampling, so there is no separate generation time.
+
+The MH entries for Gaussian baseline, weak signal, low SNR and high dimension use the historical benchmark. The three AR(1) settings, Poisson and logistic use the final slow-MH run. Peak RSS is the recorded process peak, including a single R process for the sequential MH chains. Concurrent eight-chain memory was not measured.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\centering
+\footnotesize
+\setlength{\aboverulesep}{1.1pt}\setlength{\belowrulesep}{1.5pt}
+\setlength{\tabcolsep}{2.7pt}
+\renewcommand{\arraystretch}{1.08}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llccccc}
+\toprule
+Setting & Method & Fit & Draw 5,000 & Total & RSS median & RSS max \\
+\midrule
+\multirow{5}{*}{Gaussian baseline} & MFVB-DSS & \bmci{6.6}{3.9}{9.1} & \bmci{0.02}{0.02}{0.03} & \bmci{6.6}{3.9}{9.1} & \mci{415}{414}{416} & 419 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{19.6}{17.0}{26.7} & \cellcolor{methodgreen}\mci{0.16}{0.12}{0.24} & \cellcolor{methodgreen}\mci{19.8}{17.2}{26.9} & \cellcolor{methodgreen}\mci{454}{453}{455} & \cellcolor{methodgreen}457 \\
+ & Generic affine & \mci{27.8}{25.7}{78.9} & \mci{0.27}{0.23}{0.75} & \mci{28.0}{26.0}{79.6} & \mci{460}{457}{463} & 465 \\
+ & Thinner partition & \mci{36.4}{34.3}{107.6} & \mci{0.25}{0.23}{0.80} & \mci{36.6}{34.5}{108.4} & \mci{455}{451}{459} & 461 \\
+ & MH (8-way) & \mci{277.0}{273.4}{278.8} & -- & \mci{277.0}{273.4}{278.8} & \bmci{118.9}{118.6}{119.2} & \textbf{121.0} \\
+\midrule
+\multirow{5}{*}{AR(1), $\rho=.25$} & MFVB-DSS & \bmci{7.7}{6.9}{8.8} & \bmci{0.03}{0.02}{0.03} & \bmci{7.7}{6.9}{8.8} & \mci{414}{414}{415} & 415 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{22.0}{18.8}{29.0} & \cellcolor{methodgreen}\mci{0.22}{0.15}{0.36} & \cellcolor{methodgreen}\mci{22.1}{19.0}{29.3} & \cellcolor{methodgreen}\mci{454}{452}{456} & \cellcolor{methodgreen}458 \\
+ & Generic affine & \mci{34.5}{29.1}{49.5} & \mci{0.35}{0.26}{0.59} & \mci{34.8}{29.5}{50.1} & \mci{463}{458}{466} & 468 \\
+ & Thinner partition & \mci{46.4}{42.7}{59.0} & \mci{0.37}{0.30}{0.56} & \mci{46.7}{43.0}{59.6} & \mci{449}{449}{456} & 461 \\
+ & MH (8-way) & \mci{347.7}{325.5}{373.7} & -- & \mci{347.7}{325.5}{373.7} & \bmci{117.2}{117.0}{117.4} & \textbf{119.2} \\
+\midrule
+\multirow{5}{*}{AR(1), $\rho=.50$} & MFVB-DSS & \bmci{5.2}{3.5}{33.3} & \bmci{0.02}{0.02}{0.03} & \bmci{5.2}{3.5}{33.3} & \mci{414}{414}{414} & 415 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{19.5}{15.3}{24.8} & \cellcolor{methodgreen}\mci{0.13}{0.12}{0.20} & \cellcolor{methodgreen}\mci{19.6}{15.4}{25.1} & \cellcolor{methodgreen}\mci{455}{455}{458} & \cellcolor{methodgreen}462 \\
+ & Generic affine & \mci{32.0}{25.7}{35.1} & \mci{0.27}{0.22}{0.34} & \mci{32.2}{25.9}{35.5} & \mci{460}{457}{462} & 464 \\
+ & Thinner partition & \mci{42.4}{35.6}{46.5} & \mci{0.28}{0.25}{0.39} & \mci{42.7}{35.9}{46.9} & \mci{450}{449}{455} & 462 \\
+ & MH (8-way) & \mci{349.3}{324.8}{390.6} & -- & \mci{349.3}{324.8}{390.6} & \bmci{117.3}{117.1}{118.2} & \textbf{119.2} \\
+\midrule
+\multirow{5}{*}{AR(1), $\rho=.75$} & MFVB-DSS & \bmci{7.2}{3.0}{34.6} & \bmci{0.02}{0.02}{0.03} & \bmci{7.3}{3.1}{34.7} & \mci{414}{413}{415} & 416 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{17.6}{15.0}{21.2} & \cellcolor{methodgreen}\mci{0.14}{0.13}{0.16} & \cellcolor{methodgreen}\mci{17.8}{15.1}{21.3} & \cellcolor{methodgreen}\mci{456}{454}{460} & \cellcolor{methodgreen}463 \\
+ & Generic affine & \mci{27.3}{23.8}{31.1} & \mci{0.25}{0.20}{0.29} & \mci{27.6}{24.1}{31.3} & \mci{459}{457}{464} & 467 \\
+ & Thinner partition & \mci{34.2}{32.3}{38.6} & \mci{0.25}{0.23}{0.28} & \mci{34.5}{32.5}{38.9} & \mci{452}{450}{454} & 461 \\
+ & MH (8-way) & \mci{413.1}{374.7}{540.2} & -- & \mci{413.1}{374.8}{540.2} & \bmci{117.2}{117.1}{117.3} & \textbf{117.4} \\
+\midrule
+\multirow{5}{*}{Poisson} & MFVB-DSS & \bmci{8.9}{4.9}{24.1} & \bmci{0.02}{0.02}{0.02} & \bmci{8.9}{4.9}{24.1} & \mci{415}{415}{416} & 416 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{17.7}{14.9}{20.3} & \cellcolor{methodgreen}\mci{0.15}{0.11}{0.19} & \cellcolor{methodgreen}\mci{17.9}{15.0}{20.5} & \cellcolor{methodgreen}\mci{459}{456}{461} & \cellcolor{methodgreen}464 \\
+ & Generic affine & \mci{27.5}{23.3}{32.8} & \mci{0.27}{0.23}{0.30} & \mci{27.7}{23.5}{33.1} & \mci{463}{457}{465} & 468 \\
+ & Thinner partition & \mci{36.5}{29.8}{42.9} & \mci{0.29}{0.20}{0.37} & \mci{36.8}{30.0}{43.2} & \mci{454}{452}{459} & 463 \\
+ & MH (8-way) & \mci{378.6}{347.1}{395.9} & -- & \mci{378.6}{347.1}{395.9} & \bmci{117.9}{117.7}{118.0} & \textbf{118.0} \\
+\midrule
+\multirow{5}{*}{Synthetic logistic} & MFVB-DSS & \bmci{4.9}{3.6}{8.7} & \bmci{0.02}{0.02}{0.03} & \bmci{5.0}{3.6}{8.8} & \mci{415}{414}{415} & 415 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{17.8}{16.0}{22.8} & \cellcolor{methodgreen}\mci{0.14}{0.12}{0.17} & \cellcolor{methodgreen}\mci{18.0}{16.1}{23.0} & \cellcolor{methodgreen}\mci{465}{460}{468} & \cellcolor{methodgreen}469 \\
+ & Generic affine & \mci{30.7}{27.2}{33.3} & \mci{0.21}{0.18}{0.23} & \mci{30.9}{27.4}{33.6} & \mci{474}{472}{476} & 484 \\
+ & Thinner partition & \mci{44.2}{40.2}{50.2} & \mci{0.27}{0.22}{0.35} & \mci{44.5}{40.4}{50.5} & \mci{467}{463}{469} & 471 \\
+ & MH (8-way) & \mci{537.9}{447.8}{576.8} & -- & \mci{537.9}{447.8}{576.8} & \bmci{87.7}{87.6}{88.1} & \textbf{88.4} \\
+\midrule
+\multirow{5}{*}{Weak signal} & MFVB-DSS & \bmci{3.4}{2.7}{6.1} & \bmci{0.02}{0.02}{0.09} & \bmci{3.4}{2.8}{6.2} & \mci{414}{413}{414} & 417 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{28.8}{25.4}{32.1} & \cellcolor{methodgreen}\mci{0.26}{0.20}{0.29} & \cellcolor{methodgreen}\mci{29.0}{25.6}{32.3} & \cellcolor{methodgreen}\mci{467}{464}{469} & \cellcolor{methodgreen}470 \\
+ & Generic affine & \mci{44.4}{39.9}{46.4} & \mci{0.37}{0.33}{0.56} & \mci{45.0}{40.3}{47.0} & \mci{469}{467}{474} & 478 \\
+ & Thinner partition & \mci{67.7}{58.4}{70.8} & \mci{0.52}{0.42}{0.60} & \mci{68.2}{58.8}{71.3} & \mci{465}{462}{468} & 470 \\
+ & MH (8-way) & \mci{283.7}{275.0}{298.0} & -- & \mci{283.7}{275.0}{298.0} & \bmci{119.0}{118.7}{119.1} & \textbf{119.2} \\
+\midrule
+\multirow{5}{*}{Low SNR} & MFVB-DSS & \bmci{13.3}{3.8}{36.9} & \bmci{0.02}{0.02}{0.02} & \bmci{13.4}{3.8}{37.0} & \mci{414}{413}{415} & 415 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{17.7}{16.0}{22.7} & \cellcolor{methodgreen}\mci{0.13}{0.11}{0.20} & \cellcolor{methodgreen}\mci{17.8}{16.1}{22.8} & \cellcolor{methodgreen}\mci{459}{455}{461} & \cellcolor{methodgreen}463 \\
+ & Generic affine & \mci{29.2}{25.5}{36.6} & \mci{0.27}{0.22}{0.34} & \mci{29.5}{25.6}{37.0} & \mci{461}{459}{464} & 468 \\
+ & Thinner partition & \mci{43.7}{35.5}{46.7} & \mci{0.35}{0.23}{0.39} & \mci{44.1}{35.8}{46.9} & \mci{451}{449}{458} & 464 \\
+ & MH (8-way) & \mci{299.9}{290.1}{307.2} & -- & \mci{299.9}{290.1}{307.2} & \bmci{118.1}{117.8}{118.6} & \textbf{118.8} \\
+\midrule
+\multirow{5}{*}{High-dimensional} & MFVB-DSS & \bmci{6.6}{5.5}{8.2} & \bmci{0.09}{0.08}{0.10} & \bmci{6.7}{5.6}{8.3} & \mci{438}{438}{439} & 442 \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{154.9}{146.7}{165.8} & \cellcolor{methodgreen}\mci{3.03}{2.89}{3.49} & \cellcolor{methodgreen}\mci{157.9}{149.8}{169.3} & \cellcolor{methodgreen}\mci{851}{832}{871} & \cellcolor{methodgreen}891 \\
+ & Generic affine & \mci{337.0}{321.3}{352.1} & \mci{6.21}{5.63}{6.91} & \mci{343.5}{327.0}{359.3} & \mci{892}{874}{916} & 949 \\
+ & Thinner partition & \mci{433.2}{415.4}{544.8} & \mci{6.34}{6.03}{7.54} & \mci{439.4}{421.4}{552.5} & \mci{866}{854}{871} & 917 \\
+ & MH (8-way) & \mci{3433.8}{3375.6}{3704.2} & -- & \mci{3433.8}{3375.6}{3704.2} & \bmci{122.9}{122.7}{123.0} & \textbf{124.9} \\
+\bottomrule
+\end{tabular}%
+}
+\captionof{table}{Computational cost across seeds 400--409. Times are in seconds and memory in MiB. Brackets give 95\% intervals for medians. The last column gives the largest observed peak. MH times are eight-way equivalents. Bold marks column minima.}
+\label{tab:appendix_computation}
+\end{minipage}
+
+\clearpage
+\subsection{Variable Selection}
+\label{app:selection}
+Table~\ref{tab:selection} summarizes selection against the known simulation support $\mathcal A$. For each seed, let $\widehat{\mathcal A}$ denote the selected set under the inclusion rule in Section~\ref{app:optimization}. We report
+\[
+ \mathrm{TPR}=\frac{|\widehat{\mathcal A}\cap\mathcal A|}{10},
+ \qquad
+ \mathrm{FPR}=\frac{|\widehat{\mathcal A}\setminus\mathcal A|}{p-10},
+ \qquad
+ \text{support size}=|\widehat{\mathcal A}|.
+\]
+AUROC ranks all $p$ predictors by inclusion probability before thresholding.
+In the high-dimensional setting all four methods have the same mean TPR, FPR and support size, but their AUROCs differ. In the Poisson setting, the mean number selected ranges from 1.2 to 1.7 out of 100 predictors, despite ten true signals.
+
+\par\smallskip\noindent\begin{minipage}{\linewidth}
+\centering
+\footnotesize
+\setlength{\aboverulesep}{1.1pt}\setlength{\belowrulesep}{1.5pt}
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.13}
+\resizebox{\linewidth}{!}{%
+\begin{tabular}{@{}llccccc}
+\toprule
+Setting & Method & TPR & FPR & AUROC & Support size & Truth \\
+\midrule
+\multirow{4}{*}{Gaussian baseline} & MFVB-DSS & \bmci{98.0}{94.0}{100.0} & \bmci{0.2}{0.0}{0.7} & \mci{99.9}{99.8}{100.0} & \mci{10.0}{9.4}{10.6} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{98.0}{94.0}{100.0} & \cellcolor{methodgreen}\mci{0.6}{0.0}{1.3} & \cellcolor{methodgreen}\mci{99.9}{99.8}{100.0} & \cellcolor{methodgreen}\mci{10.3}{9.6}{11.1} &  \\
+ & Generic affine & \bmci{98.0}{94.0}{100.0} & \mci{0.4}{0.0}{1.2} & \bmci{99.9}{99.9}{100.0} & \mci{10.2}{9.5}{11.0} &  \\
+ & Thinner partition & \bmci{98.0}{94.0}{100.0} & \bmci{0.2}{0.0}{0.7} & \bmci{99.9}{99.9}{100.0} & \mci{10.0}{9.4}{10.6} &  \\
+\midrule
+\multirow{4}{*}{AR(1), $\rho=.25$} & MFVB-DSS & \bmci{96.0}{93.0}{99.0} & \bmci{0.1}{0.0}{0.3} & \mci{99.4}{98.5}{100.0} & \mci{9.7}{9.3}{10.1} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{96.0}{93.0}{99.0} & \cellcolor{methodgreen}\mci{1.1}{0.6}{1.8} & \cellcolor{methodgreen}\mci{99.4}{98.5}{100.0} & \cellcolor{methodgreen}\mci{10.6}{10.0}{11.3} &  \\
+ & Generic affine & \bmci{96.0}{93.0}{99.0} & \mci{0.4}{0.1}{0.8} & \bmci{99.4}{98.6}{100.0} & \mci{10.0}{9.5}{10.5} &  \\
+ & Thinner partition & \bmci{96.0}{93.0}{99.0} & \mci{0.3}{0.0}{0.7} & \mci{99.4}{98.5}{100.0} & \mci{9.9}{9.5}{10.3} &  \\
+\midrule
+\multirow{4}{*}{AR(1), $\rho=.50$} & MFVB-DSS & \bmci{96.0}{93.0}{99.0} & \bmci{0.2}{0.0}{0.6} & \mci{99.1}{97.9}{100.0} & \mci{9.8}{9.4}{10.2} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{96.0}{93.0}{99.0} & \cellcolor{methodgreen}\mci{0.8}{0.2}{1.3} & \cellcolor{methodgreen}\mci{99.1}{97.8}{100.0} & \cellcolor{methodgreen}\mci{10.3}{9.7}{10.9} &  \\
+ & Generic affine & \bmci{96.0}{93.0}{99.0} & \mci{0.3}{0.0}{0.8} & \bmci{99.1}{97.9}{100.0} & \mci{9.9}{9.5}{10.3} &  \\
+ & Thinner partition & \bmci{96.0}{93.0}{99.0} & \mci{0.3}{0.0}{0.8} & \mci{99.1}{97.7}{100.0} & \mci{9.9}{9.5}{10.3} &  \\
+\midrule
+\multirow{4}{*}{AR(1), $\rho=.75$} & MFVB-DSS & \mci{90.0}{84.0}{96.0} & \bmci{1.2}{0.2}{2.4} & \mci{97.6}{95.1}{99.5} & \mci{10.1}{9.5}{10.9} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{93.0}{89.0}{97.0} & \cellcolor{methodgreen}\mci{3.1}{1.7}{4.9} & \cellcolor{methodgreen}\mci{97.7}{95.4}{99.5} & \cellcolor{methodgreen}\mci{12.1}{10.8}{13.6} &  \\
+ & Generic affine & \mci{91.0}{85.0}{96.0} & \mci{1.4}{0.3}{2.9} & \bmci{97.7}{95.4}{99.6} & \mci{10.4}{9.6}{11.5} &  \\
+ & Thinner partition & \mci{90.0}{84.0}{96.0} & \mci{1.4}{0.3}{2.9} & \mci{97.5}{94.9}{99.5} & \mci{10.3}{9.6}{11.2} &  \\
+\midrule
+\multirow{4}{*}{Poisson} & MFVB-DSS & \mci{12.0}{6.0}{18.0} & \bmci{0.0}{0.0}{0.0} & \bmci{79.0}{76.1}{82.2} & \mci{1.2}{0.6}{1.8} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{13.0}{8.0}{19.0} & \cellcolor{methodgreen}\bmci{0.0}{0.0}{0.0} & \cellcolor{methodgreen}\mci{78.8}{75.5}{82.4} & \cellcolor{methodgreen}\mci{1.3}{0.8}{1.9} &  \\
+ & Generic affine & \bmci{15.0}{10.0}{20.0} & \mci{0.2}{0.0}{0.6} & \mci{78.9}{75.9}{82.4} & \mci{1.7}{1.2}{2.2} &  \\
+ & Thinner partition & \mci{14.0}{9.0}{19.0} & \bmci{0.0}{0.0}{0.0} & \mci{78.9}{75.8}{82.3} & \mci{1.4}{0.9}{1.9} &  \\
+\midrule
+\multirow{4}{*}{Synthetic logistic} & MFVB-DSS & \mci{24.0}{14.0}{34.0} & \bmci{0.0}{0.0}{0.0} & \mci{84.1}{80.3}{87.7} & \mci{2.4}{1.4}{3.4} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{40.0}{27.0}{53.0} & \cellcolor{methodgreen}\mci{0.7}{0.3}{1.0} & \cellcolor{methodgreen}\mci{84.4}{80.6}{88.3} & \cellcolor{methodgreen}\mci{4.6}{3.1}{6.1} &  \\
+ & Generic affine & \bmci{43.0}{30.0}{56.0} & \mci{3.2}{0.1}{8.1} & \mci{85.1}{81.6}{89.2} & \mci{7.2}{3.3}{12.7} &  \\
+ & Thinner partition & \mci{39.0}{23.0}{55.0} & \mci{4.0}{0.0}{10.4} & \bmci{86.0}{82.1}{89.9} & \mci{7.5}{2.6}{14.3} &  \\
+\midrule
+\multirow{4}{*}{Weak signal} & MFVB-DSS & \mci{54.0}{44.0}{63.0} & \mci{1.0}{0.4}{1.7} & \mci{88.5}{85.2}{91.6} & \mci{6.3}{5.2}{7.4} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\mci{50.0}{41.0}{58.0} & \cellcolor{methodgreen}\bmci{0.6}{0.2}{0.9} & \cellcolor{methodgreen}\bmci{88.7}{85.3}{92.0} & \cellcolor{methodgreen}\mci{5.5}{4.5}{6.4} &  \\
+ & Generic affine & \bmci{57.0}{46.0}{67.0} & \mci{1.6}{0.9}{2.2} & \mci{88.5}{85.1}{91.6} & \mci{7.1}{5.6}{8.5} &  \\
+ & Thinner partition & \bmci{57.0}{46.0}{67.0} & \mci{1.6}{0.9}{2.2} & \mci{88.5}{85.2}{91.7} & \mci{7.1}{5.6}{8.5} &  \\
+\midrule
+\multirow{4}{*}{Low SNR} & MFVB-DSS & \mci{64.0}{55.0}{73.0} & \bmci{0.7}{0.2}{1.1} & \mci{91.9}{88.8}{94.8} & \mci{7.0}{6.0}{7.9} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{65.0}{55.0}{74.0} & \cellcolor{methodgreen}\bmci{0.7}{0.2}{1.1} & \cellcolor{methodgreen}\mci{92.2}{89.3}{95.0} & \cellcolor{methodgreen}\mci{7.1}{6.1}{8.1} &  \\
+ & Generic affine & \bmci{65.0}{55.0}{74.0} & \mci{0.9}{0.3}{1.7} & \mci{91.2}{87.8}{94.2} & \mci{7.3}{6.2}{8.4} &  \\
+ & Thinner partition & \mci{64.0}{55.0}{73.0} & \bmci{0.7}{0.1}{1.3} & \bmci{92.4}{89.4}{95.0} & \mci{7.0}{5.9}{8.1} &  \\
+\midrule
+\multirow{4}{*}{High-dimensional} & MFVB-DSS & \bmci{80.0}{70.0}{89.0} & \bmci{0.1}{0.0}{0.2} & \bmci{96.9}{94.5}{98.9} & \mci{8.5}{7.6}{9.3} & \multirow{4}{*}{10} \\
+ & \cellcolor{methodgreen}RAT-Flow & \cellcolor{methodgreen}\bmci{80.0}{70.0}{89.0} & \cellcolor{methodgreen}\bmci{0.1}{0.0}{0.2} & \cellcolor{methodgreen}\mci{96.4}{93.2}{98.9} & \cellcolor{methodgreen}\mci{8.5}{7.6}{9.3} &  \\
+ & Generic affine & \bmci{80.0}{70.0}{89.0} & \bmci{0.1}{0.0}{0.2} & \mci{94.5}{90.3}{97.9} & \mci{8.5}{7.6}{9.3} &  \\
+ & Thinner partition & \bmci{80.0}{70.0}{89.0} & \bmci{0.1}{0.0}{0.2} & \mci{95.4}{91.3}{98.8} & \mci{8.5}{7.6}{9.3} &  \\
+\bottomrule
+\end{tabular}%
+}
+\captionof{table}{Variable selection across seeds 400--409. Entries are means with 95\% intervals. TPR, FPR and AUROC are percentages. Bold marks the highest TPR and AUROC and the lowest FPR before rounding. Truth is the number of nonzero coefficients.}
+\label{tab:selection}
+\end{minipage}
+
+\clearpage
+
+
+\subsection{MCMC Convergence Diagnostics}
+\label{app:diagnostics}
+
+\begingroup
+\setlength{\intextsep}{7pt}
+\setlength{\textfloatsep}{9pt}
+\setlength{\abovecaptionskip}{5pt}
+\captionsetup[table]{font=small}
+
+\paragraph{MH acceptance rates.}
+Table~\ref{tab:mh_acceptance} reports acceptance rates from the fixed-length timing runs summarized in Table~\ref{tab:appendix_computation}. Each of the ten seeds (400--409) contributed eight chains of 50,000 sweeps per setting. These runs provide the acceptance-rate and timing summaries; the separate convergence runs described below were extended when necessary to satisfy the prespecified diagnostic criteria.
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{@{}l*{10}{r}r@{}}
+\toprule
+& \multicolumn{10}{c}{Data seed} & Chain \\
+\cmidrule(lr){2-11}
+Setting & 400 & 401 & 402 & 403 & 404 & 405 & 406 & 407 & 408 & 409 & range \\
+\midrule
+Gaussian & 55.03 & 54.93 & 54.62 & 54.55 & 54.52 & 54.93 & 54.82 & 55.10 & 54.63 & 54.27 & 53.84--56.73 \\
+AR(1) $.25$ & 55.12 & 54.71 & 54.80 & 54.72 & 54.43 & 54.95 & 54.74 & 54.87 & 54.66 & 54.78 & 53.95--56.01 \\
+AR(1) $.50$ & 55.14 & 54.77 & 54.90 & 54.64 & 54.57 & 55.05 & 54.86 & 54.88 & 54.69 & 54.80 & 54.12--56.12 \\
+AR(1) $.75$ & 55.18 & 54.91 & 55.06 & 54.54 & 54.51 & 55.11 & 55.06 & 55.16 & 55.05 & 54.92 & 54.15--56.80 \\
+Poisson & 55.82 & 55.73 & 55.58 & 55.72 & 55.46 & 55.92 & 55.97 & 56.28 & 55.92 & 55.47 & 54.72--58.47 \\
+Logistic & 54.06 & 54.69 & 54.90 & 54.97 & 54.76 & 55.02 & 53.52 & 53.44 & 54.00 & 53.74 & 50.74--56.34 \\
+Weak signal & 54.96 & 55.09 & 54.80 & 54.97 & 55.02 & 55.26 & 55.50 & 55.61 & 54.79 & 54.25 & 53.87--56.83 \\
+Low SNR & 54.58 & 54.64 & 54.50 & 54.47 & 54.30 & 54.34 & 54.51 & 54.63 & 54.57 & 54.19 & 54.01--55.06 \\
+$p>n$ & 58.99 & 63.94 & 60.20 & 62.03 & 60.49 & 60.87 & 62.59 & 58.31 & 61.28 & 60.29 & 55.20--69.49 \\
+\bottomrule
+\end{tabular}
+\caption{MH acceptance (\%) over all proposals, including warm-up.
+Each seed entry averages the eight chain rates. The last column gives
+the minimum and maximum individual rates among the 80 chains per setting.}
+\label{tab:mh_acceptance}
+\end{table}
+\FloatBarrier
+
+\paragraph{Convergence diagnostics.}
+The MCMC benchmark uses eight independently initialized chains for each simulation setting and seed. Table~\ref{tab:mh_convergence} reports the final convergence runs for seed 400. The final accepted runs use 50,000 sweeps per chain for seven settings, 150,000 sweeps for synthetic logistic regression, and 350,000 sweeps for the high-dimensional setting. The first 10,000 sweeps are discarded as warm-up, and no thinning is applied. Convergence is assessed using rank-normalized split \(\widehat R\), bulk effective sample size, and tail effective sample size.
+
+For the monitored quantities indexed by \(k\), the prespecified criteria are
+\[
+\max_k\widehat R_k\le 1.01,
+\qquad
+\min_k\mathrm{ESS}_{\mathrm{bulk},k}\ge400,
+\qquad
+\min_k\mathrm{ESS}_{\mathrm{tail},k}\ge400.
+\]
+
+\begin{table}[!htbp]
+\centering
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Setting
+& Sweeps/chain
+& $\max \widehat R$
+& $\min$ bulk ESS
+& $\min$ tail ESS
+& Status \\
+\midrule
+Gaussian baseline & 50000 & 1.0052 & 1595.1 & 2766.3 & Pass \\
+AR(1), $\rho=.25$ & 50000 & 1.0039 & 1624.5 & 3094.3 & Pass \\
+AR(1), $\rho=.50$ & 50000 & 1.0045 & 1486.5 & 3226.8 & Pass \\
+AR(1), $\rho=.75$ & 50000 & 1.0074 & 1406.0 & 2943.3 & Pass \\
+Poisson & 50000 & 1.0067 & 1181.5 & 879.5 & Pass \\
+Synthetic logistic & 150000 & 1.0078 & 742.3 & 1234.4 & Pass \\
+Weak signal & 50000 & 1.0062 & 2033.0 & 1311.9 & Pass \\
+Low SNR & 50000 & 1.0084 & 1184.7 & 2272.4 & Pass \\
+High-dimensional & 350000 & 1.0095 & 1940.2 & 644.9 & Pass \\
+\bottomrule
+\end{tabular}
+\caption{Final MH convergence diagnostics for the simulation settings. Values report the worst estimable diagnostic quantity among the monitored latent coordinates, decoded coefficients, shared threshold, and realized model size. The convergence thresholds are $\widehat R\leq1.01$ and bulk and tail ESS $\geq400$.}
+\label{tab:mh_convergence}
+\end{table}
+\FloatBarrier
+
+The final MH benchmark satisfies all three convergence thresholds in all nine simulation settings. Seven settings reach the criteria after 50,000 sweeps per chain, while synthetic logistic regression requires 150,000 sweeps and the high-dimensional setting requires 350,000 sweeps. These extended runs are retained as the final benchmark records.
+
+\par\medskip
+\noindent\begin{minipage}{\linewidth}
+\centering
+\renewcommand{\thefigure}{C.\arabic{figure}}
+\graphicspath{{Figures/}{figures/}{../../figures/}}
+\includegraphics[width=\linewidth]{mh_convergence_representative.pdf}
+\captionof{figure}{Representative MH convergence traces from the final accepted runs. Each column shows one simulation setting and each row shows a representative active coefficient, inactive coefficient, shared threshold, or realized model size. All eight chains are shown, with the warm-up period indicated separately. The displayed traces correspond to the final converged runs summarized in Table~\ref{tab:mh_convergence}.}
+\label{fig:mh_convergence}
+\end{minipage}
+
+\medskip
+\noindent The convergence diagnostics and trace plots provide an independent assessment of the mixing of the MCMC benchmark. The final chain lengths are determined by the same prespecified convergence criteria across settings, with longer runs retained only when the criteria were not yet satisfied at the initial 50,000-sweep audit.
+
+\endgroup
+
+\FloatBarrier
+
+\begin{thebibliography}{1}
+\bibitem[Rezende and Mohamed(2015)]{rezende2015variational}
+Rezende, D. J., and S. Mohamed. 2015.
+Variational Inference with Normalizing Flows.
+In \emph{Proceedings of the 32nd International Conference on Machine Learning},
+volume 37 of \emph{Proceedings of Machine Learning Research}, 1530--1538.
+\end{thebibliography}
+
+\end{document}
